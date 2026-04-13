@@ -1,0 +1,16 @@
+# Data files
+1000_data/1001_outputs/1101_NAMUS_data.json
+
+1000_data/1001_outputs/cache/
+ 
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+ 
+# Environment
+.env
+
+# Temporary hidden files
+1000_data/1300_road_data_download.ipynb
