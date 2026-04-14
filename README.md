@@ -1,11 +1,11 @@
 # Mapping the Missing
 
-An exploratory data analysis of demographic and spatial patterns in NamUs missing persons records across US counties.
+An Exploratory Data Analysis of Demographic and Spatial Patterns in NamUs Missing Persons Records.
 
-**Team:** Cole Ternullo, Josephine Burke, Danny Dowling
+## Description
 
-
----
+This project combines missing persons case data from NamUs with a range of 
+geographical, demographic anc crime related information to identify factors associated with missing persons outcomes at the county level.
 
 ## Research Questions
 
@@ -16,30 +16,29 @@ An exploratory data analysis of demographic and spatial patterns in NamUs missin
 5. Does the dominant crime category in a given area predict the volume of missing persons cases reported there?
 6. Do high crime environments deprioritise missing persons cases?
 
----
+## Project structure
 
-## Project Structure
+Naming convention: Our project is split into three main folders; data gathering (1000_data), data cleaning (2000_cleaning) and data analysis (3000_analysis). Inside each of these folders, subfolders will follow the naming covention of 1xxx for 1000_data, 2xxx for 2000_cleaning and 3xxx for 3000_analysis. This is to ensure we can easily determine which folder each subfolder belongs to. Many of these subfolders/files (e.g. 1200_NAMUS_scrape.ipynb) generate an output, which will be stored in each folders outputs folder (which follows the above naming convention, e.g. 1100_outputs is in 1000_data). These outputs are stored with a similar naming convention to allow us to easily remember which file they were generated from. For example, 1300_demographic_data.ipynb generates several files such as 1301_tl_2022_us_county.zip and 1302_analytic_data2025_v3.csv. 1200_NAMUS_scrape.ipynb generates 1201_NAMUS_data.json. Using this convention, we can pinpoint that the file beginning with 12 and residing in an outputs folder must be stored in 1000_data and created in 1200_NAMUS_scrape.ipynb.
+
 
 ```
-missing_persons_proj/
-├── 1000_data/
-│   ├── 1100_raw_data/          # Source CSVs (NamUS, CHR, CDC, Census)
-│   │   ├── master_dataset.csv          # 26,312 cases × 71 cols (cases + county demographics)
-│   │   ├── demographic_dataset.csv     # 3,222 counties × 35 cols (county-level only)
-│   │   ├── MissingPersons_clean.csv    # Cleaned NamUS scrape
-│   │   ├── analytic_data2025_v3.csv    # County Health Rankings 2025 (source)
-│   │   └── Dementia_deaths_2018-2024.csv  # CDC WONDER dementia deaths (source)
-│   ├── 1200_NAMUS_scrape.ipynb     # NamUS API scraper
-│   └── 1300_demographic_data.ipynb # Demographic data pipeline (Census, CHR, CDC, SVI)
-├── 2000_cleaning/
-│   └── 2100_clean_NamUS.ipynb      # NamUS data cleaning
-├── 3000_analysis/
-│   └── analysis.ipynb              # Exploratory analysis
-├── requirements.txt
-└── venv/
-```
+1000_data/                          # Data collection and feature engineering
+  1100_outputs/                     # Generated datasets
+    1201_NAMUS_data.json
+    1301_example.csv
+    1302_example.csv
 
----
+  1200_NAMUS_scrape.ipynb
+  1300_demographic_dataset.ipynb
+
+2000_cleaning/                      # Data cleaning and preprocessing
+  2100_outputs/
+    2201_NAMUS_data_clean.csv
+
+  2200_clean_NamUS.ipynb
+
+3000_analysis/                      # Modelling and analysis
+```
 
 ## Data Sources
 
@@ -53,13 +52,12 @@ missing_persons_proj/
 | CDC WONDER (2018–2024) | Dementia death rate per 100k | ~3,142 counties |
 | Census TIGER (2022) | County boundaries (spatial join), land area (population density) | All US counties |
 
----
-
 ## Setup
-
 ```bash
-python3 -m venv venv
-source venv/bin/activate
+git clone <https://csgitlab.ucd.ie/djc_ds_proj/missing_persons_proj.git>
+cd missing_persons_proj
+python -m venv .venv
+.venv\Scripts\activate   # Windows
 pip install -r requirements.txt
 ```
 
@@ -73,8 +71,6 @@ Run notebooks in order:
 
 > Note: The demographic notebook fetches data from the Census API, CDC, and OMB at runtime. An internet connection is required. The Census TIGER shapefile (~83MB) is cached locally after first download.
 
----
+## Authors
 
-
-
-
+Danny, Josie, Cole
