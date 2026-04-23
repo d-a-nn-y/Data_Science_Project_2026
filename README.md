@@ -10,7 +10,7 @@ geographical, demographic and crime related information to identify factors asso
 ## Research Questions
 
 1. Which demographic factors are highest indicators of a missing person status?
-2. Are there different combinations of demographic, location, or crime rate indicators for high rates of missing persons cases per race?
+2. Does the density of specific municipal facility types (schools, nursing homes) in a county correlate with the demographic profile of missing persons cases originating from that county?
 3. Can regional environmental and political boundaries predict the concentration of missing persons cases?
 4. Does proximity to natural terrain features and municipal locations relate to the spatial distribution of missing persons cases?
 5. Does the dominant crime category in a given area predict the volume of missing persons cases reported there?
@@ -33,26 +33,33 @@ missing_persons_proj/
 │   │   ├── 1305_master_dataset.csv           # Master dataset (cases + all features)
 │   │   ├── 1501_nps_boundaries.geojson       # All 437 NPS-managed units (raw)
 │   │   ├── 1502_forest_boundaries.geojson    # USDA National Forest boundaries (raw)
-│   │   └── 1503_waterbodies.geojson          # Major water bodies — Natural Earth (raw)
+│   │   ├── 1503_waterbodies.geojson          # Major water bodies — Natural Earth (raw)
+│   │   ├── 1601_schools_raw.csv              # Raw NCES CCD 2021-22 school universe (key columns + county FIPS)
+│   │   └── 1602_pos_nonhospital_raw.csv      # Raw CMS POS Non-Hospital file (all columns + county FIPS)
 │   │
 │   ├── 1200_NAMUS_scrape.ipynb               # Scrapes NamUS public API
 │   ├── 1300_demographic_data.ipynb           # Fetches census, CDC, OMB data; builds master dataset
 │   ├── 1400_crime_data.ipynb                 # Downloads and enriches county crime data
 │   ├── 1400_road_data_download.ipynb         # Road network data download
-│   └── 1500_geo_features_collection.ipynb   # Downloads NPS, forest, and water boundary files
+│   ├── 1500_geo_features_collection.ipynb   # Downloads NPS, forest, and water boundary files
+│   └── 1600_municipal_features_collection.ipynb # Downloads school and nursing home facility data (RQ2)
 │
 ├── 2000_cleaning/                        # Data cleaning and preprocessing
 │   ├── 2100_outputs/
 │   │   ├── 2201_NAMUS_data_clean.csv         # Cleaned NamUS cases
 │   │   ├── 2301_nps_boundaries_clean.geojson # NPS filtered to 62 National Parks only
 │   │   ├── 2302_forest_boundaries_clean.geojson # Forest boundaries with invalid geometries repaired
-│   │   └── 2303_waterbodies_clean.geojson    # Water bodies — validated pass-through
+│   │   ├── 2303_waterbodies_clean.geojson    # Water bodies — validated pass-through
+│   │   ├── 2401_schools_by_county.csv        # Total public school count per county (NCES EDGE 2022–23, cleaned)
+│   │   └── 2402_residential_care_by_county.csv  # Eligible ICF/IID residential care facility count per county (CMS POS Q4 2024, cleaned)
 │   │
 │   ├── 2200_clean_NamUS.ipynb               # Cleans and standardises NamUS case data
-│   └── 2300_clean_geodata.ipynb             # Cleans all three geographic boundary datasets
+│   ├── 2300_clean_geodata.ipynb             # Cleans all three geographic boundary datasets
+│   └── 2400_clean_facility_data.ipynb       # Filters and aggregates facility data to county level (RQ2)
 │
 └── 3000_analysis/                        # Modelling and analysis
-    └── 3100_geo_rq1_analysis.ipynb          # RQ4: proximity of missing persons to geographic features
+    ├── 3100_geo_rq1_analysis.ipynb          # RQ4: proximity of missing persons to geographic features
+    └── 3200_geo_rq2_analysis.ipynb          # RQ2: facility density × missing persons demographics
 ```
 
 ## Data Sources
@@ -69,6 +76,8 @@ missing_persons_proj/
 | ArcGIS REST Services (NPS) | National Park Service unit boundaries | 437 NPS-managed units (62 National Parks after cleaning) |
 | USDA Forest Service | Administrative National Forest boundaries | 112 National Forests |
 | Natural Earth | Major lakes, rivers, and water bodies | 152 features, CONUS coverage |
+| NCES Common Core of Data (2021–22) | K–12 public school counts by county (RQ2) | ~3,100 counties |
+| CMS Provider of Services (Q4 2024) | Skilled nursing facility, nursing facility, and ICF counts by county (RQ2) | ~3,000 counties |
 
 ## Setup
 
@@ -88,11 +97,14 @@ Run notebooks in order:
 2. `1000_data/1300_demographic_data.ipynb` — fetches census, CDC, and OMB data → `1304_demographic_dataset.csv`, `1305_master_dataset.csv`
 3. `1000_data/1400_crime_data.ipynb` — downloads and enriches county crime data
 4. `1000_data/1500_geo_features_collection.ipynb` — downloads geographic boundary files → `1501`, `1502`, `1503`
-5. `2000_cleaning/2200_clean_NamUS.ipynb` — cleans NamUS cases → `2201_NAMUS_data_clean.csv`
-6. `2000_cleaning/2300_clean_geodata.ipynb` — cleans geographic boundaries → `2301`, `2302`, `2303`
-7. `3000_analysis/3100_geo_rq1_analysis.ipynb` — proximity analysis for RQ4
+5. `1000_data/1600_municipal_features_collection.ipynb` — downloads raw facility files → `1601_schools_raw.csv`, `1602_pos_nonhospital_raw.csv`
+6. `2000_cleaning/2200_clean_NamUS.ipynb` — cleans NamUS cases → `2201_NAMUS_data_clean.csv`
+7. `2000_cleaning/2300_clean_geodata.ipynb` — cleans geographic boundaries → `2301`, `2302`, `2303`
+8. `2000_cleaning/2400_clean_facility_data.ipynb` — filters and aggregates facility data → `2401_schools_by_county.csv`, `2402_residential_care_by_county.csv`
+9. `3000_analysis/3100_geo_rq1_analysis.ipynb` — proximity analysis for RQ4
+10. `3000_analysis/3200_geo_rq2_analysis.ipynb` — facility density × demographics analysis for RQ2
 
-> Note: steps 2 and 3 fetch data from the Census API, CDC, and OMB at runtime — an internet connection is required. Step 4 downloads ~45 MB shapefiles from USDA and ArcGIS services. The Census TIGER shapefile (~83 MB) is cached locally after first download.
+> Note: steps 2 and 3 fetch data from the Census API, CDC, and OMB at runtime — an internet connection is required. Step 4 downloads ~45 MB shapefiles from USDA and ArcGIS services. Step 5 downloads ~30 MB (NCES) and ~50 MB (CMS) CSV files. The Census TIGER shapefile (~83 MB) is cached locally after first download.
 
 ## Authors
 
