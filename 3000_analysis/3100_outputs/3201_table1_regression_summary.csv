@@ -1,0 +1,11 @@
+Variable,Model 1a: Prop Minor ~ School Density,Model 1b: Prop Minor ~ Schools per 10k,Model 2a: Prop Elderly ~ NH Density,Model 2b: Prop Elderly ~ NHs per 10k
+School Density (std),0.001 n.s.,—,—,—
+Schools per 10k (std),—,0.002 n.s.,—,—
+NH Density (std),—,—,0.003 n.s.,—
+NHs per 10k (std),—,—,—,0.000 n.s.
+Pct Under 18 (std),0.011 *,0.011 *,—,—
+Pct 65+ (std),—,—,0.016 ***,0.016 ***
+log(Population) (std),0.022 ***,0.023 ***,-0.006 n.s.,-0.004 n.s.
+Rural Dummy,-0.031 n.s.,-0.031 n.s.,0.000 n.s.,0.002 n.s.
+R²,0.045,0.045,0.039,0.039
+N,846,846,846,846
