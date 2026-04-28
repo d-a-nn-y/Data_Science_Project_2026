@@ -11,6 +11,3 @@ __pycache__/
  
 # Environment
 .env
-
-# Temporary hidden files
-1000_data/1400_road_data_download.ipynb
