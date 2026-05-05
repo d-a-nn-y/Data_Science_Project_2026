@@ -12,3 +12,8 @@ seaborn==0.13.2
 shapely==2.1.2
 mapclassify==2.10.0
 statsmodels==0.14.6
+plotly
+kaleido
+scikit-learn
+us
+nbformat>=4.2.0
