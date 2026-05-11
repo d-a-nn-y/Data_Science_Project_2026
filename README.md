@@ -24,60 +24,200 @@ Naming convention: the project is split into three main folders — data gatheri
 missing_persons_proj/
 │
 ├── 1000_data/                            # Data collection and feature engineering
+│   ├── 1001_inputs/                          # Manual/pre-downloaded raw inputs
+│   │   ├── 1401_nibrs_2023_ds1_agency_file.tsv   # FBI NIBRS DS1 agency file
+│   │   ├── 1402_nibrs_2023_ds3_incident_file.zip # FBI NIBRS DS3 incident file (~11 GB)
+│   │   └── Table_78_Full_time_Law_Enforcement_Employees_by_State_by_Cities_2024.xlsx
+│   │
 │   ├── 1100_outputs/
-│   │   ├── 1201_NAMUS_data.json              # Raw NamUS scrape
-│   │   ├── 1301_tl_2022_us_county.zip        # Census TIGER county boundaries
-│   │   ├── 1302_analytic_data2025_v3.csv     # County Health Rankings
-│   │   ├── 1303_Dementia_deaths_2018-2024.csv # CDC WONDER dementia deaths
-│   │   ├── 1304_demographic_dataset.csv      # Merged county demographics
-│   │   ├── 1305_master_dataset.csv           # Master dataset (cases + all features)
-│   │   ├── 1402_agency_county_lookup.csv     # Law enforcement agency-to-county mapping
-│   │   ├── 1404_county_crime_summary.csv     # County-level crime statistics
+│   │   ├── 1201_NAMUS_data.json              # Raw NamUS scrape (~26,358 cases, nested JSON)
+│   │   ├── 1301_tl_2022_us_county.zip        # Census TIGER county boundaries (cached)
+│   │   ├── 1302_analytic_data2025_v3.csv     # County Health Rankings raw download
+│   │   ├── 1303_Dementia_deaths_2018-2024.csv # CDC WONDER dementia deaths by county
+│   │   ├── 1304_acs_data.csv                 # Census ACS 5-year county demographics
+│   │   ├── 1305_svi_data.csv                 # CDC Social Vulnerability Index scores
+│   │   ├── 1306_rucc_data.csv                # OMB metro/micro/rural classification
+│   │   ├── 1307_chr_data.csv                 # County Health Rankings (cleaned)
+│   │   ├── 1402_agency_county_lookup.csv     # Law enforcement agency-to-county FIPS mapping
+│   │   ├── 1404_county_crime_summary.csv     # County-level crime counts by category
+│   │   ├── namus_with_crime_data.json        # NamUS cases enriched with county crime data
 │   │   ├── 1501_nps_boundaries.geojson       # All 437 NPS-managed units (raw)
 │   │   ├── 1502_forest_boundaries.geojson    # USDA National Forest boundaries (raw)
 │   │   ├── 1503_waterbodies.geojson          # Major water bodies — Natural Earth (raw)
-│   │   ├── 1600_officer_caseload.csv         # Law enforcement officer caseload by county
-│   │   ├── 1601_schools_raw.csv              # Raw NCES CCD 2021-22 school universe (key columns + county FIPS)
-│   │   ├── 1602_pos_nonhospital_raw.csv      # Raw CMS POS Non-Hospital file (all columns + county FIPS)
-│   │   ├── 1603_nursing_homes_raw.csv        # Raw CMS nursing home facility data
-│   │   ├── namus_with_crime_data.json        # NamUS cases enriched with county crime data
-│   │   └── Table_78_Full_time_Law_Enforcement_Employees_by_State_by_Cities_2024.xlsx  # FBI LEA staffing data
+│   │   ├── 1601_schools_raw.csv              # NCES CCD school locations (~102k rows)
+│   │   ├── 1602_pos_nonhospital_raw.csv      # CMS POS non-hospital facilities (~77k rows)
+│   │   ├── 1603_nursing_homes_raw.csv        # CMS Care Compare nursing homes (~15k rows)
+│   │   ├── 1600_officer_caseload.csv         # Officer caseload table (produced by 3600)
+│   │   └── 1701_tl_2022_us_aiannh.zip        # Census TIGER AIANNH reservation boundaries
 │   │
 │   ├── 1200_NAMUS_scrape.ipynb               # Scrapes NamUS public API
-│   ├── 1300_demographic_data.ipynb           # Fetches census, CDC, OMB data; builds master dataset
-│   ├── 1400_crime_data.ipynb                 # Downloads and enriches county crime data
+│   ├── 1300_demographic_data.ipynb           # Fetches ACS, SVI, RUCC, CHR, TIGER data
+│   ├── 1400_crime_data.ipynb                 # Builds county crime summary from FBI NIBRS
 │   ├── 1500_geo_features_collection.ipynb   # Downloads NPS, forest, and water boundary files
-│   ├── 1600_municipal_features_collection.ipynb # Downloads school and nursing home facility data (RQ2)
-│   └── 1700_reservation_boundaries.ipynb    # Downloads Census TIGER AIANNH reservation/trust land boundaries
+│   ├── 1600_municipal_features_collection.ipynb # Downloads school and facility data
+│   └── 1700_reservation_boundaries.ipynb    # Downloads Census TIGER AIANNH shapefile
 │
 ├── 2000_cleaning/                        # Data cleaning and preprocessing
 │   ├── 2100_outputs/
-│   │   ├── 2201_NAMUS_data_clean.csv         # Cleaned NamUS cases
+│   │   ├── 2201_NAMUS_data_clean.csv         # Cleaned NamUS cases (26,358 rows × 36 cols)
 │   │   ├── 2301_nps_boundaries_clean.geojson # NPS filtered to 62 National Parks only
-│   │   ├── 2302_forest_boundaries_clean.geojson # Forest boundaries with invalid geometries repaired
+│   │   ├── 2302_forest_boundaries_clean.geojson # Forest boundaries with repaired geometries
 │   │   ├── 2303_waterbodies_clean.geojson    # Water bodies — validated pass-through
-│   │   ├── 2401_schools_by_county.csv        # Total public school count per county (NCES EDGE 2022–23, cleaned)
-│   │   ├── 2402_residential_care_by_county.csv  # Eligible ICF/IID residential care facility count per county (CMS POS Q4 2024, cleaned)
-│   │   ├── 2403_nursing_homes_by_county.csv  # Nursing home facility count per county (CMS POS, cleaned)
-│   │   └── 2404_rq2_master_table.csv         # Master analysis table joining facility counts with NamUS demographics
+│   │   ├── 2401_schools_by_county.csv        # School count per county (3,228 counties)
+│   │   ├── 2402_residential_care_by_county.csv  # ICF/IID facility count per county
+│   │   ├── 2403_nursing_homes_by_county.csv  # Nursing home count per county (2,795 counties)
+│   │   ├── 2404_geo_rq3_master_table.csv     # Facility counts joined with NamUS demographics
+│   │   ├── 2501_reservation_coverage.csv     # Reservation land coverage per county (3,235 counties)
+│   │   ├── 2601_county_dataset.csv           # Flat county-level dataset (3,222 counties × 95 cols)
+│   │   ├── 2701_demographic_dataset.csv      # Merged county demographics (3,222 counties × 41 cols)
+│   │   ├── 2702_master_dataset.csv           # One row per NamUS case with all demographics (26,358 × 77 cols)
+│   │   └── 2801_county_crime_summary_clean.csv # Cleaned county crime summary (2,954 rows × 12 cols)
 │   │
 │   ├── 2200_clean_NamUS.ipynb               # Cleans and standardises NamUS case data
 │   ├── 2300_clean_geodata.ipynb             # Cleans all three geographic boundary datasets
-│   ├── 2400_clean_facility_data.ipynb       # Filters and aggregates facility data to county level (RQ2)
-│   ├── 2500_clean_reservation_boundaries.ipynb # Intersects counties with reservation/trust land boundaries; merges coverage stats into master dataset
-│   └── 2600_clean_county_dataset.ipynb      # Assembles final flat county-level dataset with demographics, crime, policing, and NamUS case counts
+│   ├── 2400_clean_facility_data.ipynb       # Filters and aggregates facility data to county level
+│   ├── 2500_clean_reservation_boundaries.ipynb # Intersects counties with reservation boundaries
+│   ├── 2600_clean_county_dataset.ipynb      # Assembles flat county-level dataset with all features
+│   ├── 2700_clean_demographic_data.ipynb    # Merges demographic sources; joins demographics onto NamUS cases
+│   └── 2800_clean_crime_data.ipynb          # Cleans county crime summary (FIPS normalisation, clipping)
 │
 └── 3000_analysis/                        # Modelling and analysis
     ├── 3100_outputs/                         # Figures and tables produced by all analysis notebooks
     │
-    ├── 3200_geo_rq1_analysis.ipynb          # RQ3: geographic variation in missing persons demographic profile (age, sex, race) across urban/rural counties
-    ├── 3300_geo_rq2_analysis.ipynb          # RQ4: proximity of last known locations to National Parks, forests, and water features
-    ├── 3400_geo_rq3_analysis.ipynb          # RQ2: institutional feature density (schools, nursing homes) vs. missing persons case counts
-    ├── 3500_crime_rq1_analysis.ipynb        # RQ5: whether dominant crime category predicts volume of missing persons cases
-    ├── 3600_crime_rq2_analysis.ipynb        # RQ6: officer caseload and resource constraints in high missing persons counties
-    ├── 3700_demographic_rq1_analysis.ipynb  # RQ1: racial and ethnic representation disparities in NamUS data vs. US population
-    └── 3800_demographic_rq2_analysis.ipynb  # RQ1/RQ2: county-level socioeconomic indicators correlated with group-specific missing persons rates
+    ├── 3200_geo_rq1_analysis.ipynb          # RQ3: geographic variation in missing persons demographics across counties
+    ├── 3300_geo_rq2_analysis.ipynb          # RQ4: proximity to National Parks, forests, and water features
+    ├── 3400_geo_rq3_analysis.ipynb          # RQ2: institutional facility density vs. missing persons case counts
+    ├── 3500_crime_rq1_analysis.ipynb        # RQ5: dominant crime category vs. volume of missing persons cases
+    ├── 3600_crime_rq2_analysis.ipynb        # RQ6: officer caseload and resource constraints
+    ├── 3700_crime_rq3_analysis.ipynb        # RQ5/RQ6: racial composition of cases vs. county crime type (OLS + chi-square)
+    ├── 3800_demographic_rq1_analysis.ipynb  # RQ1: demographic disparity analysis
+    ├── 3900_demographic_rq2_analysis.ipynb  # RQ1/RQ2: representation ratios, Negative Binomial IRR, tribal land spatial analysis
+    └── 3A00_exploratory_analysis.ipynb      # EDA across all datasets; data quality audit; FIPS linkage checks
 ```
+
+## Notebooks
+
+### 1000_data — Data Collection
+
+**`1200_NAMUS_scrape.ipynb`**  
+Scrapes the NamUS public API for all US states and territories with pagination, batching, and automatic retries.  
+- Input: NamUS public API (live)
+- Output: `1100_outputs/1201_NAMUS_data.json`
+
+**`1300_demographic_data.ipynb`**  
+Fetches county-level demographics from the Census Bureau, CDC, OMB, and County Health Rankings. Also downloads the Census TIGER county shapefile used for land area and spatial joins throughout the project.  
+- Inputs: Census ACS API, CDC SVI download, OMB delineation file, County Health Rankings (live)
+- Outputs: `1304_acs_data.csv`, `1305_svi_data.csv`, `1306_rucc_data.csv`, `1307_chr_data.csv`, `1301_tl_2022_us_county.zip`
+
+**`1400_crime_data.ipynb`**  
+Builds an ORI→county FIPS lookup from the FBI NIBRS DS1 agency file, then streams the 11 GB DS3 incident file in 200k-row chunks to count crime categories per county. Also joins county crime profiles onto NamUS cases.  
+- Inputs: `1001_inputs/1401_nibrs_2023_ds1_agency_file.tsv`, `1001_inputs/1402_nibrs_2023_ds3_incident_file.zip` (manual downloads, ~15–30 min runtime)
+- Outputs: `1402_agency_county_lookup.csv`, `1404_county_crime_summary.csv`, `namus_with_crime_data.json`
+
+**`1500_geo_features_collection.ipynb`**  
+Downloads three sets of geographic boundary files: NPS unit polygons via the ArcGIS REST API (437 units in batches), USDA Forest Service administrative boundaries (~45 MB), and Natural Earth lakes filtered to CONUS.  
+- Inputs: ArcGIS REST API, USDA, Natural Earth (live)
+- Outputs: `1501_nps_boundaries.geojson`, `1502_forest_boundaries.geojson`, `1503_waterbodies.geojson`
+
+**`1600_municipal_features_collection.ipynb`**  
+Downloads three facility datasets: NCES CCD school locations (~30 MB ZIP), CMS Provider of Services non-hospital file, and CMS Care Compare nursing home data. County FIPS codes are constructed or validated at download time.  
+- Inputs: NCES, CMS data portals (live)
+- Outputs: `1601_schools_raw.csv` (~102k rows), `1602_pos_nonhospital_raw.csv` (~77k rows), `1603_nursing_homes_raw.csv` (~15k rows)
+
+**`1700_reservation_boundaries.ipynb`**  
+Downloads the Census TIGER AIANNH shapefile (~25 MB) containing American Indian / Alaska Native / Native Hawaiian land boundaries.  
+- Input: Census TIGER URL (live)
+- Output: `1701_tl_2022_us_aiannh.zip`
+
+---
+
+### 2000_cleaning — Data Cleaning
+
+**`2200_clean_NamUS.ipynb`**  
+Parses nested NamUS JSON into a flat table. Extracts case IDs, age ranges, sex, ethnicity, location, agency, and dates. Adds derived columns: `age_missing_avg`, `days_missing`, `reporting_delay_days`, `year_missing`.  
+- Input: `../1000_data/1100_outputs/1201_NAMUS_data.json`
+- Output: `2100_outputs/2201_NAMUS_data_clean.csv` (26,358 rows × 36 columns)
+
+**`2300_clean_geodata.ipynb`**  
+Cleans all three boundary datasets. NPS: filters 437 units to 62 National Parks only. Forest: repairs 33 invalid geometries with `make_valid()`. Water: validates and passes through.  
+- Inputs: `1501_nps_boundaries.geojson`, `1502_forest_boundaries.geojson`, `1503_waterbodies.geojson`
+- Outputs: `2301_nps_boundaries_clean.geojson`, `2302_forest_boundaries_clean.geojson`, `2303_waterbodies_clean.geojson`
+
+**`2400_clean_facility_data.ipynb`**  
+Aggregates three facility datasets to county level. Schools: validates 5-digit FIPS (3,228 counties). Residential care: rebuilds FIPS from true CMS columns, filters to eligible ICF/IID facilities (category 11). Nursing homes: excludes sentinel rows, aggregates to 2,795 counties. Also builds the Geo RQ3 master table joining facility counts with NamUS case demographics.  
+- Inputs: `1601_schools_raw.csv`, `1602_pos_nonhospital_raw.csv`, `1603_nursing_homes_raw.csv`, `2100_outputs/2702_master_dataset.csv`
+- Outputs: `2401_schools_by_county.csv`, `2402_residential_care_by_county.csv`, `2403_nursing_homes_by_county.csv`, `2404_geo_rq3_master_table.csv`
+
+**`2500_clean_reservation_boundaries.ipynb`**  
+Loads the AIANNH shapefile, filters to federal reservations, off-reservation trust land, Alaska Native, and Hawaiian Home Land boundaries, then intersects them with county polygons (2–4 min). Computes `pct_reservation_land` per county and flags counties with ≥1% coverage as `reservation_county`. Merges results into both the demographic dataset and master dataset in-place.  
+- Inputs: `1701_tl_2022_us_aiannh.zip`, `1301_tl_2022_us_county.zip`
+- Outputs: `2501_reservation_coverage.csv` (3,235 counties × 7 columns); updates `2701_demographic_dataset.csv` and `2702_master_dataset.csv`
+
+**`2600_clean_county_dataset.ipynb`**  
+Assembles the flat county-level analysis file. Starts from the demographic dataset, merges crime data and policing data, then counts NamUS cases per county broken down by sex, ethnicity, and tribal affiliation. Computes rates per 100k population and Disproportionality Indices (DI) for each racial group.  
+- Inputs: `2701_demographic_dataset.csv`, `2702_master_dataset.csv`, `1404_county_crime_summary.csv`, `1604_county_policing.csv`
+- Output: `2601_county_dataset.csv` (3,222 counties × 95 columns)
+
+**`2700_clean_demographic_data.ipynb`**  
+Merges all five county-level demographic sources (ACS, SVI, RUCC, CHR, CDC WONDER dementia deaths) into a single county table. Then joins county demographics onto each NamUS case using normalised (county, state) string matching, with an Alaska borough rename map and a TIGER spatial join fallback for remaining unmatched rows (resolves 379/379 unmatched cases, achieving 100% match rate).  
+- Inputs: `1304_acs_data.csv`, `1305_svi_data.csv`, `1306_rucc_data.csv`, `1307_chr_data.csv`, `1303_Dementia_deaths_2018-2024.csv`, `2201_NAMUS_data_clean.csv`
+- Outputs: `2701_demographic_dataset.csv` (3,222 counties × 35 columns), `2702_master_dataset.csv` (26,358 cases × 71 columns)
+
+**`2800_clean_crime_data.ipynb`**  
+Cleans the county crime summary: normalises FIPS codes to 5-digit strings, drops duplicates, replaces infinities, and clips percentage columns to [0, 100].  
+- Input: `../1000_data/1100_outputs/1404_county_crime_summary.csv`
+- Output: `2100_outputs/2801_county_crime_summary_clean.csv` (2,954 rows × 12 columns)
+
+---
+
+### 3000_analysis — Analysis
+
+**`3A00_exploratory_analysis.ipynb`**  
+EDA across all datasets. Covers NamUS registry health (0% case dropout), variable missingness, temporal distribution, NIBRS agency coverage, FBI staffing distributions, facility density correlations, reservation land distribution, and a FIPS linkage audit confirming >99.9% join success across all datasets.  
+- Inputs: All major cleaned datasets and several raw files
+- Outputs: EDA figures in `3100_outputs/`
+
+**`3200_geo_rq1_analysis.ipynb`** 
+National demographic overview: age, sex, and race distributions; urban/rural splits with chi-squared tests; county-level dominant age band and demographic group maps; Empirical Bayes smoothed missing persons rate map.  
+- Inputs: `2702_master_dataset.csv`, `1301_tl_2022_us_county.zip`
+- Outputs: Figures `3201_fig2.1` through `3209_fig4.3` in `3100_outputs/`
+
+**`3300_geo_rq2_analysis.ipynb`** 
+Maps NPS, forest, and water features. Computes distance from each case to its nearest feature using a Shapely STRtree. Classifies cases as Inside / Near (≤10 km) / Outside. KDE distance distributions with point-biserial correlation; KS test against a uniform distribution to test whether proximity is random.  
+- Inputs: `2301/2302/2303_*_clean.geojson`, `2702_master_dataset.csv`
+- Outputs: Figures `3301`–`3308` in `3100_outputs/`
+
+**`3400_geo_rq3_analysis.ipynb`**  
+Institutional facility density (schools, nursing homes) vs. demographic profile of missing persons cases. Regression models and choropleth maps at the county level.  
+- Input: `2404_geo_rq3_master_table.csv`
+- Outputs: Figures `3401`–`3408` and a regression summary CSV in `3100_outputs/`
+
+**`3500_crime_rq1_analysis.ipynb`**
+Aggregates NamUS cases to county level with their crime profile. Maps hotspot counties, flags statistically unusual counties using 95th percentile residuals from a linear model, computes Spearman correlations, and produces a top-15 county bar chart and a risk-deviation scatter.  
+- Inputs: `namus_with_crime_data.json`, `1404_county_crime_summary.csv`, Census county reference (live API)
+- Outputs: `3500_county_summary.csv`, figures `3501`–`3504` in `3100_outputs/`
+
+**`3600_crime_rq2_analysis.ipynb`**
+Officer burden analysis for the top 20 high-case counties. Loads the RQ1 county summary, matches to FBI staffing by city, computes `cases_per_officer`, and runs Spearman and Mann-Whitney tests with an OLS trend scatter.  
+- Inputs: `3500_county_summary.csv`, `Table_78_Full_time_Law_Enforcement_Employees_by_State_by_Cities_2024.xlsx`
+- Outputs: `1600_officer_caseload.csv`, officer burden figures in `3100_outputs/`
+
+**`3700_crime_rq3_analysis.ipynb`**
+Builds a county-level table of demographic proportions (e.g. `prop_black_male`) and crime type percentages. Runs chi-square tests, Spearman correlations with Benjamini-Hochberg FDR correction (18 tests), and six OLS regression models with logit-transformed outcomes and a race composition control. Produces residual choropleth maps.  
+- Inputs: `2702_master_dataset.csv`, `1404_county_crime_summary.csv`, `1301_tl_2022_us_county.zip`, Census ACS API (B03002)
+- Outputs: `3700_county_demo_crime_table.csv`, figures `3701`–`3705` in `3100_outputs/`
+
+**`3800_demographic_rq1_analysis.ipynb`**
+Demographic disparity analysis using Empirical Bayes rate smoothing at the county level.  
+- Inputs: `2702_master_dataset.csv`, `2601_county_dataset.csv`
+- Outputs: Figures in `3100_outputs/`
+
+**`3900_demographic_rq2_analysis.ipynb`** 
+Full representation ratio analysis for five racial groups (White, Black, Hispanic, Indigenous, Asian) including urban/rural breakdowns, reporting-delay survival curves (pre/post 2007), a spatial join of Indigenous cases to AIANNH tribal land boundaries, and county-level Negative Binomial IRR regression models for each group. Closes with a summary quadrant chart.  
+- Inputs: `2702_master_dataset.csv`, `2601_county_dataset.csv`, `1701_tl_2022_us_aiannh.zip`, `1301_tl_2022_us_county.zip`
+- Outputs: Multiple figures in `3100_outputs/` (rq2_fig1 through rq2_hero_quadrant)
+
+---
 
 ## Data Sources
 
@@ -94,9 +234,9 @@ missing_persons_proj/
 | ArcGIS REST Services (NPS) | National Park Service unit boundaries | 437 NPS-managed units (62 National Parks after cleaning) |
 | USDA Forest Service | Administrative National Forest boundaries | 112 National Forests |
 | Natural Earth | Major lakes, rivers, and water bodies | 152 features, CONUS coverage |
-| NCES Common Core of Data (2021–22) | K–12 public school counts by county (RQ2) | ~3,100 counties |
-| CMS Provider of Services (Q4 2024) | Skilled nursing facility, nursing facility, and ICF counts by county (RQ2) | ~3,000 counties |
-| FBI UCR / Crime Data Explorer | County-level crime statistics by category and agency | ~3,000 counties |
+| NCES Common Core of Data (2021–22) | K–12 public school counts by county | ~3,100 counties |
+| CMS Provider of Services (Q4 2024) | Skilled nursing facility, nursing facility, and ICF counts by county | ~3,000 counties |
+| FBI NIBRS (2023) | County-level crime statistics by category and agency | ~3,000 counties |
 | FBI Law Enforcement Employees (2024) | Full-time law enforcement staffing by agency | All reporting agencies |
 
 ## Setup
@@ -114,25 +254,29 @@ pip install -r requirements.txt
 Run notebooks in order:
 
 1. `1000_data/1200_NAMUS_scrape.ipynb` — scrapes NamUS API → `1201_NAMUS_data.json`
-2. `1000_data/1300_demographic_data.ipynb` — fetches census, CDC, and OMB data → `1304_demographic_dataset.csv`, `1305_master_dataset.csv`
-3. `1000_data/1400_crime_data.ipynb` — downloads and enriches county crime data → `1402_agency_county_lookup.csv`, `1404_county_crime_summary.csv`, `1600_officer_caseload.csv`, `namus_with_crime_data.json`
-4. `1000_data/1500_geo_features_collection.ipynb` — downloads geographic boundary files → `1501`, `1502`, `1503`
-5. `1000_data/1600_municipal_features_collection.ipynb` — downloads raw facility files → `1601_schools_raw.csv`, `1602_pos_nonhospital_raw.csv`, `1603_nursing_homes_raw.csv`
-6. `1000_data/1700_reservation_boundaries.ipynb` — downloads Census TIGER AIANNH shapefile for reservation/trust land boundaries
+2. `1000_data/1300_demographic_data.ipynb` — fetches Census, CDC, and OMB data → `1304_acs_data.csv`, `1305_svi_data.csv`, `1306_rucc_data.csv`, `1307_chr_data.csv`
+3. `1000_data/1400_crime_data.ipynb` — streams FBI NIBRS incident file → `1402_agency_county_lookup.csv`, `1404_county_crime_summary.csv`, `namus_with_crime_data.json` *(15–30 min)*
+4. `1000_data/1500_geo_features_collection.ipynb` — downloads geographic boundaries → `1501`, `1502`, `1503`
+5. `1000_data/1600_municipal_features_collection.ipynb` — downloads facility data → `1601`, `1602`, `1603`
+6. `1000_data/1700_reservation_boundaries.ipynb` — downloads Census TIGER AIANNH shapefile → `1701_tl_2022_us_aiannh.zip`
 7. `2000_cleaning/2200_clean_NamUS.ipynb` — cleans NamUS cases → `2201_NAMUS_data_clean.csv`
 8. `2000_cleaning/2300_clean_geodata.ipynb` — cleans geographic boundaries → `2301`, `2302`, `2303`
-9. `2000_cleaning/2400_clean_facility_data.ipynb` — filters and aggregates facility data → `2401_schools_by_county.csv`, `2402_residential_care_by_county.csv`, `2403_nursing_homes_by_county.csv`, `2404_rq2_master_table.csv`
-10. `2000_cleaning/2500_clean_reservation_boundaries.ipynb` — computes county-reservation overlap and merges coverage stats into master dataset
-11. `2000_cleaning/2600_clean_county_dataset.ipynb` — assembles final flat county-level dataset with all features
-12. `3000_analysis/3200_geo_rq1_analysis.ipynb` — geographic demographic variation analysis (RQ3)
-13. `3000_analysis/3300_geo_rq2_analysis.ipynb` — proximity to geographic features analysis (RQ4)
-14. `3000_analysis/3400_geo_rq3_analysis.ipynb` — institutional feature density analysis (RQ2)
-15. `3000_analysis/3500_crime_rq1_analysis.ipynb` — crime category volume analysis (RQ5)
-16. `3000_analysis/3600_crime_rq2_analysis.ipynb` — officer resource and caseload analysis (RQ6)
-17. `3000_analysis/3700_demographic_rq1_analysis.ipynb` — demographic disparity analysis (RQ1)
-18. `3000_analysis/3800_demographic_rq2_analysis.ipynb` — socioeconomic indicator analysis (RQ1/RQ2)
+9. `2000_cleaning/2700_clean_demographic_data.ipynb` — merges demographics; joins onto NamUS cases → `2701_demographic_dataset.csv`, `2702_master_dataset.csv`
+10. `2000_cleaning/2400_clean_facility_data.ipynb` — aggregates facility data to county level → `2401`, `2402`, `2403`, `2404_geo_rq3_master_table.csv`
+11. `2000_cleaning/2500_clean_reservation_boundaries.ipynb` — computes county-reservation overlap; updates `2701` and `2702` in-place → `2501_reservation_coverage.csv` *(2–4 min)*
+12. `2000_cleaning/2600_clean_county_dataset.ipynb` — assembles flat county-level dataset → `2601_county_dataset.csv`
+13. `2000_cleaning/2800_clean_crime_data.ipynb` — cleans county crime summary → `2801_county_crime_summary_clean.csv`
+14. `3000_analysis/3A00_exploratory_analysis.ipynb` — EDA and data quality audit
+15. `3000_analysis/3200_geo_rq1_analysis.ipynb` — geographic demographic variation (RQ3)
+16. `3000_analysis/3300_geo_rq2_analysis.ipynb` — proximity to geographic features (RQ4)
+17. `3000_analysis/3400_geo_rq3_analysis.ipynb` — institutional facility density (RQ2)
+18. `3000_analysis/3500_crime_rq1_analysis.ipynb` — crime category vs. case volume (RQ5)
+19. `3000_analysis/3600_crime_rq2_analysis.ipynb` — officer caseload analysis (RQ6)
+20. `3000_analysis/3700_crime_rq3_analysis.ipynb` — racial composition vs. crime type (RQ5/RQ6)
+21. `3000_analysis/3800_demographic_rq1_analysis.ipynb` — demographic disparity analysis (RQ1)
+22. `3000_analysis/3900_demographic_rq2_analysis.ipynb` — representation ratios and Negative Binomial models (RQ1/RQ2)
 
-> Note: steps 2 and 3 fetch data from the Census API, CDC, OMB, and FBI at runtime — an internet connection is required. Step 4 downloads ~45 MB shapefiles from USDA and ArcGIS services. Step 5 downloads ~30 MB (NCES) and ~50 MB (CMS) CSV files. The Census TIGER shapefile (~83 MB) is cached locally after first download.
+> Note: steps 2 and 3 fetch data from the Census API, CDC, OMB, and FBI at runtime — an internet connection is required. Step 3 requires the two FBI NIBRS files to be placed in `1000_data/1001_inputs/` manually before running. Step 4 downloads ~45 MB shapefiles from USDA and ArcGIS. Step 5 downloads ~30 MB (NCES) and ~50 MB (CMS) files. The Census TIGER county shapefile (~83 MB) is cached locally after first download.
 
 ## Authors
 
