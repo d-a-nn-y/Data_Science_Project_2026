@@ -24,10 +24,12 @@ Naming convention: the project is split into three main folders — data gatheri
 missing_persons_proj/
 │
 ├── 1000_data/                            # Data collection and feature engineering
+│   ├── 1000_raw/                             # Raw downloads not tied to a single notebook prefix
+│   │   └── Table_78_Full_time_Law_Enforcement_Employees_by_State_by_Cities_2024.xlsx
+│   │
 │   ├── 1001_inputs/                          # Manual/pre-downloaded raw inputs
 │   │   ├── 1401_nibrs_2023_ds1_agency_file.tsv   # FBI NIBRS DS1 agency file
-│   │   ├── 1402_nibrs_2023_ds3_incident_file.zip # FBI NIBRS DS3 incident file (~11 GB)
-│   │   └── Table_78_Full_time_Law_Enforcement_Employees_by_State_by_Cities_2024.xlsx
+│   │   └── 1402_nibrs_2023_ds3_incident_file.zip # FBI NIBRS DS3 incident file (~11 GB)
 │   │
 │   ├── 1100_outputs/
 │   │   ├── 1201_NAMUS_data.json              # Raw NamUS scrape (~26,358 cases, nested JSON)
@@ -38,9 +40,10 @@ missing_persons_proj/
 │   │   ├── 1305_svi_data.csv                 # CDC Social Vulnerability Index scores
 │   │   ├── 1306_rucc_data.csv                # OMB metro/micro/rural classification
 │   │   ├── 1307_chr_data.csv                 # County Health Rankings (cleaned)
+│   │   ├── 1401_namus_with_crime_data.json     # NamUS cases enriched with county crime data
 │   │   ├── 1402_agency_county_lookup.csv     # Law enforcement agency-to-county FIPS mapping
+│   │   ├── 1402_county_summary.csv           # County-level missing-case counts + crime profile (RQ1)
 │   │   ├── 1404_county_crime_summary.csv     # County-level crime counts by category
-│   │   ├── namus_with_crime_data.json        # NamUS cases enriched with county crime data
 │   │   ├── 1501_nps_boundaries.geojson       # All 437 NPS-managed units (raw)
 │   │   ├── 1502_forest_boundaries.geojson    # USDA National Forest boundaries (raw)
 │   │   ├── 1503_waterbodies.geojson          # Major water bodies — Natural Earth (raw)
@@ -112,7 +115,7 @@ Fetches county-level demographics from the Census Bureau, CDC, OMB, and County H
 **`1400_crime_data.ipynb`**  
 Builds an ORI→county FIPS lookup from the FBI NIBRS DS1 agency file, then streams the 11 GB DS3 incident file in 200k-row chunks to count crime categories per county. Also joins county crime profiles onto NamUS cases.  
 - Inputs: `1001_inputs/1401_nibrs_2023_ds1_agency_file.tsv`, `1001_inputs/1402_nibrs_2023_ds3_incident_file.zip` (manual downloads, ~15–30 min runtime)
-- Outputs: `1402_agency_county_lookup.csv`, `1404_county_crime_summary.csv`, `namus_with_crime_data.json`
+- Outputs: `1402_agency_county_lookup.csv`, `1404_county_crime_summary.csv`, `1401_namus_with_crime_data.json`
 
 **`1500_geo_features_collection.ipynb`**  
 Downloads three sets of geographic boundary files: NPS unit polygons via the ArcGIS REST API (437 units in batches), USDA Forest Service administrative boundaries (~45 MB), and Natural Earth lakes filtered to CONUS.  
@@ -194,18 +197,18 @@ Institutional facility density (schools, nursing homes) vs. demographic profile 
 
 **`3500_crime_rq1_analysis.ipynb`**
 Aggregates NamUS cases to county level with their crime profile. Maps hotspot counties, flags statistically unusual counties using 95th percentile residuals from a linear model, computes Spearman correlations, and produces a top-15 county bar chart and a risk-deviation scatter.  
-- Inputs: `namus_with_crime_data.json`, `1404_county_crime_summary.csv`, Census county reference (live API)
-- Outputs: `3500_county_summary.csv`, figures `3501`–`3504` in `3100_outputs/`
+- Inputs: `1401_namus_with_crime_data.json`, `1404_county_crime_summary.csv`, Census county reference (live API)
+- Outputs: `1402_county_summary.csv`, figures `3501`–`3504` in `3100_outputs/`
 
 **`3600_crime_rq2_analysis.ipynb`**
 Officer burden analysis for the top 20 high-case counties. Loads the RQ1 county summary, matches to FBI staffing by city, computes `cases_per_officer`, and runs Spearman and Mann-Whitney tests with an OLS trend scatter.  
-- Inputs: `3500_county_summary.csv`, `Table_78_Full_time_Law_Enforcement_Employees_by_State_by_Cities_2024.xlsx`
+- Inputs: `1402_county_summary.csv`, `1000_data/1000_raw/Table_78_Full_time_Law_Enforcement_Employees_by_State_by_Cities_2024.xlsx`
 - Outputs: `1600_officer_caseload.csv`, officer burden figures in `3100_outputs/`
 
 **`3700_crime_rq3_analysis.ipynb`**
 Builds a county-level table of demographic proportions (e.g. `prop_black_male`) and crime type percentages. Runs chi-square tests, Spearman correlations with Benjamini-Hochberg FDR correction (18 tests), and six OLS regression models with logit-transformed outcomes and a race composition control. Produces residual choropleth maps.  
 - Inputs: `2702_master_dataset.csv`, `1404_county_crime_summary.csv`, `1301_tl_2022_us_county.zip`, Census ACS API (B03002)
-- Outputs: `3700_county_demo_crime_table.csv`, figures `3701`–`3705` in `3100_outputs/`
+- Outputs: figures `3701`–`3706` in `3100_outputs/` (optional local table `3700_county_demo_crime_table.csv`, gitignored)
 
 **`3800_demographic_rq1_analysis.ipynb`**
 Demographic disparity analysis using Empirical Bayes rate smoothing at the county level.  
@@ -255,7 +258,7 @@ Run notebooks in order:
 
 1. `1000_data/1200_NAMUS_scrape.ipynb` — scrapes NamUS API → `1201_NAMUS_data.json`
 2. `1000_data/1300_demographic_data.ipynb` — fetches Census, CDC, and OMB data → `1304_acs_data.csv`, `1305_svi_data.csv`, `1306_rucc_data.csv`, `1307_chr_data.csv`
-3. `1000_data/1400_crime_data.ipynb` — streams FBI NIBRS incident file → `1402_agency_county_lookup.csv`, `1404_county_crime_summary.csv`, `namus_with_crime_data.json` *(15–30 min)*
+3. `1000_data/1400_crime_data.ipynb` — streams FBI NIBRS incident file → `1402_agency_county_lookup.csv`, `1404_county_crime_summary.csv`, `1401_namus_with_crime_data.json` *(15–30 min)*
 4. `1000_data/1500_geo_features_collection.ipynb` — downloads geographic boundaries → `1501`, `1502`, `1503`
 5. `1000_data/1600_municipal_features_collection.ipynb` — downloads facility data → `1601`, `1602`, `1603`
 6. `1000_data/1700_reservation_boundaries.ipynb` — downloads Census TIGER AIANNH shapefile → `1701_tl_2022_us_aiannh.zip`

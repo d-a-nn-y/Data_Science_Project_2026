@@ -13,3 +13,5 @@ __pycache__/
 .env
 
 1000_data/1100_outputs/1310_dementia_agg.csv
+
+3000_analysis/3100_outputs/3700_county_demo_crime_table.csv
